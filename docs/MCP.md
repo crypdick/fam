@@ -25,9 +25,11 @@ prevents startup. Clients send `Authorization: Bearer <token>` to `/mcp`.
 
 ## Tools
 
-Tools expose shared FAM operations directly. Names below may have a `fam_`
-prefix at the gateway. See [design reference](DESIGN.md) for shared semantics;
-MCP-specific arguments and results follow.
+Tools expose the same vault operations and structured results as the CLI.
+CLI text output and exit codes are transport-specific. For example, a failed
+validation returns `ok: false` in both interfaces, but the CLI also exits nonzero.
+Names below may have a `fam_` prefix at the gateway.
+See [design reference](DESIGN.md) for shared semantics.
 
 ### Reads
 
@@ -47,9 +49,11 @@ MCP-specific arguments and results follow.
 - `read_person`: original Markdown and summary for required `path`.
 - `validate`: `{ok, errors}` for configuration and all person notes; no writes.
 
-Dates default to the server's local date; pass `on_date` for the user's time zone.
-Limits and preview days must be nonnegative. Read operations do not repair invalid
-notes; use `update_person` for a missing-circle repair.
+Pass calendar dates as `YYYY-MM-DD`, not timestamps. Optional queue dates default
+to the server's local date; pass `on_date` for the user's time zone. Use JSON
+integers for limits, preview days, and cadence overrides, and JSON booleans for
+switches. Limits and preview days must be nonnegative. Read operations do not
+repair invalid notes; use `update_person` for a missing-circle repair.
 
 ### Writes
 
