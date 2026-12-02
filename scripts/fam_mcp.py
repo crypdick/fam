@@ -9,17 +9,18 @@ from typing import Annotated, Any, Literal
 
 from fastmcp import FastMCP
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
-from pydantic import Field
+from pydantic import BeforeValidator, Field, StrictBool
 from starlette.requests import Request
 from starlette.responses import PlainTextResponse
 
 from scripts import fam_events, fam_tend, fam_today
 from scripts.lib import people, validate, vault
 from scripts.lib.people import OptionalField
-from scripts.lib.person import Circle
+from scripts.lib.person import Circle, parse_iso_date
 
-Limit = Annotated[int, Field(ge=0)]
-Cadence = Annotated[int, Field(gt=0)]
+IsoDate = Annotated[date, BeforeValidator(parse_iso_date)]
+Limit = Annotated[int, Field(ge=0, strict=True)]
+Cadence = Annotated[int, Field(gt=0, strict=True)]
 
 
 def create_server(*, token: str | None = None) -> FastMCP:
@@ -48,10 +49,10 @@ def create_server(*, token: str | None = None) -> FastMCP:
 
     @server.tool(annotations=read_only)
     def today(
-        on_date: date | None = None,
-        include_below_threshold: bool = False,
+        on_date: IsoDate | None = None,
+        include_below_threshold: StrictBool = False,
         circle: Circle | None = None,
-        include_snoozed: bool = False,
+        include_snoozed: StrictBool = False,
         limit: Limit | None = None,
         location: str | None = None,
         relationship_tag: str | None = None,
@@ -83,9 +84,9 @@ def create_server(*, token: str | None = None) -> FastMCP:
 
     @server.tool(annotations=read_only)
     def events(
-        on_date: date | None = None,
+        on_date: IsoDate | None = None,
         days: Limit = 0,
-        include_snoozed: bool = False,
+        include_snoozed: StrictBool = False,
         limit: Limit | None = None,
     ) -> list[dict[str, Any]]:
         """Important events in reminder windows, including passive and muted contacts.
@@ -106,7 +107,7 @@ def create_server(*, token: str | None = None) -> FastMCP:
         return asdict(validate.preflight(vault.get_vault_root()))
 
     @server.tool(annotations=mutating)
-    def tend(dry_run: bool = False) -> dict[str, Any]:
+    def tend(dry_run: StrictBool = False) -> dict[str, Any]:
         """Bulk creation from unresolved @ links.
 
         Preview with dry_run first. Does not infer contacts or edit existing notes.
@@ -115,7 +116,7 @@ def create_server(*, token: str | None = None) -> FastMCP:
         return asdict(fam_tend.tend(dry_run=dry_run))
 
     @server.tool(annotations=mutating)
-    def ensure_person(person_name: str, dry_run: bool = False) -> dict[str, Any]:
+    def ensure_person(person_name: str, dry_run: StrictBool = False) -> dict[str, Any]:
         """Create one named person using configured backend if missing; never scan mentions.
 
         dry_run previews creation. Inspect failed even when other fields indicate success.
@@ -130,7 +131,7 @@ def create_server(*, token: str | None = None) -> FastMCP:
         interaction_preference: str | None = None,
         limit: Limit | None = None,
         sort_by: Literal["name", "score"] = "name",
-        on_date: date | None = None,
+        on_date: IsoDate | None = None,
     ) -> list[dict[str, Any]]:
         """List people, including inactive circles, snoozes and muted reminders.
 
@@ -157,7 +158,7 @@ def create_server(*, token: str | None = None) -> FastMCP:
 
     @server.tool(annotations=mutating)
     def log_contact(
-        path: str, on_date: date, description: str, complete_action: bool = False
+        path: str, on_date: IsoDate, description: str, complete_action: StrictBool = False
     ) -> dict[str, Any]:
         """Log one evidenced interaction with explicit date and single-line description.
 
@@ -171,9 +172,9 @@ def create_server(*, token: str | None = None) -> FastMCP:
         path: str,
         circle: Circle | None = None,
         cadence_days_override: Cadence | None = None,
-        snooze_until: date | None = None,
-        next_action_at: date | None = None,
-        periodic_contact_reminders: bool | None = None,
+        snooze_until: IsoDate | None = None,
+        next_action_at: IsoDate | None = None,
+        periodic_contact_reminders: StrictBool | None = None,
         contact_channels_ordered_preference: list[str] | None = None,
         location: str | None = None,
         relationship_tags: list[str] | None = None,

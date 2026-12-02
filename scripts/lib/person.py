@@ -48,11 +48,8 @@ def discover(vault_root: Path) -> list[Path]:
     return sorted(p for p in vault_mod.iter_files(vault_root, "@*.md") if p.is_file())
 
 
-def _coerce_date(value: Any, file: Path, field_name: str) -> date | None:
-    if value is None:
-        return None
-    if type(value) is date:
-        return value
+def parse_iso_date(value: object) -> date:
+    """Accept only a calendar date spelled YYYY-MM-DD."""
     if isinstance(value, str):
         try:
             parsed = date.fromisoformat(value)
@@ -60,7 +57,20 @@ def _coerce_date(value: Any, file: Path, field_name: str) -> date | None:
                 return parsed
         except ValueError:
             pass
-    raise PersonSchemaError(f"{file}: `{field_name}` must be ISO date, got {value!r}")
+    raise ValueError("expected YYYY-MM-DD date")
+
+
+def _coerce_date(value: Any, file: Path, field_name: str) -> date | None:
+    if value is None:
+        return None
+    if type(value) is date:
+        return value
+    try:
+        return parse_iso_date(value)
+    except ValueError as error:
+        raise PersonSchemaError(
+            f"{file}: `{field_name}` must be ISO date, got {value!r}"
+        ) from error
 
 
 def _string_list(value: Any, path: Path, field_name: str) -> list[str]:

@@ -16,12 +16,9 @@ from scripts.lib import config, people, person, validate, vault
 
 def iso_date(value: str) -> date:
     try:
-        parsed = date.fromisoformat(value)
-        if parsed.isoformat() == value:
-            return parsed
-    except ValueError:
-        pass
-    raise argparse.ArgumentTypeError("expected YYYY-MM-DD date")
+        return person.parse_iso_date(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
 
 
 def nonnegative(value: str) -> int:
@@ -74,7 +71,7 @@ def format_people(rows: list[dict[str, Any]]) -> str:
     )
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="fam")
     commands = parser.add_subparsers(dest="command", required=True)
     list_options = argparse.ArgumentParser(add_help=False)
@@ -149,6 +146,11 @@ def main(argv: list[str] | None = None) -> int:
     mcp.add_argument("--host", default="127.0.0.1")
     mcp.add_argument("--port", type=int, default=8000)
     mcp.add_argument("--token-file", default=os.environ.get("FAM_MCP_TOKEN_FILE"))
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "list":
         if args.today and args.sort == "name":
