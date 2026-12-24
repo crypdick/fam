@@ -61,6 +61,7 @@ def test_mcp_queue_validation_and_person_reads(vault_root: Path, monkeypatch):
                 {
                     "name": "Carol",
                     "circle": "passive",
+                    "periodic_contact_reminders": True,
                     "path": "People/@Carol.md",
                     "last_contacted": None,
                     "location": None,

@@ -215,6 +215,7 @@ def test_mcp_metadata_filter_update_read_and_clear(metadata_vault):
             )
             assert [row["name"] for row in ranked.data] == ["Bob", "Alice", "Carol", "Eve"]
             assert ranked.data[0]["score"] == pytest.approx(13 / 7)
+            assert ranked.data[0]["periodic_contact_reminders"] is False
             await client.call_tool(
                 "update_person",
                 {

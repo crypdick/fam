@@ -41,7 +41,9 @@ See [design reference](DESIGN.md) for shared semantics.
 - `list_people`: person summaries with exact vault-relative paths. Optional
   `circle`, `location`, `relationship_tag`, `interaction_preference`, `limit`,
   `sort_by` (`name` default or `score`), and `on_date` for scores.
-  Includes snoozed people, inactive circles, and muted reminders.
+  Includes snoozed people, inactive circles, and muted reminders. Person summaries
+  expose `periodic_contact_reminders`; use `update_person` with false to mute
+  routine catch-ups indefinitely or true to resume. Scores alone do not imply eligibility.
   See [listing people](DESIGN.md#listing-people) for filters and scoring.
 - `events`: event reminder array. Optional `on_date`, `days` (preview reminder
   windows, default 0), `include_snoozed`, and `limit`.

@@ -26,6 +26,7 @@ def test_list_show_and_queue(vault_root: Path, capsys):
         {
             "name": "Carol",
             "circle": "passive",
+            "periodic_contact_reminders": True,
             "last_contacted": None,
             "path": "People/@Carol.md",
             "location": None,
@@ -56,6 +57,7 @@ def test_full_list_table_and_json_include_everyone(vault_root: Path, capsys):
     assert run("list") == 0
     table = capsys.readouterr().out
     assert "LAST_CONTACTED" in table
+    assert "muted" in next(line for line in table.splitlines() if "Bob" in line)
     for name in ("Alice", "Bob", "Carol", "Dan", "Eve"):
         assert name in table
     assert run("list", "--json") == 0
@@ -97,6 +99,7 @@ def test_list_sorts_by_score_without_queue_exclusions(vault_root: Path, capsys):
     assert run("list", *options, "--json") == 0
     rows = json.loads(capsys.readouterr().out)
     assert [row["name"] for row in rows] == ["Dan", "Bob", "Alice", "Carol", "Eve"]
+    assert rows[1]["periodic_contact_reminders"] is False
     assert [row["score"] for row in rows] == [
         "inf",
         pytest.approx(13 / 7),

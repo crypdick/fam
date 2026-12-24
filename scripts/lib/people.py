@@ -41,6 +41,7 @@ def _summary(loaded: person.Person, root: Path) -> dict[str, Any]:
         "circle": loaded.circle,
         "path": str(loaded.path.relative_to(root)),
         "last_contacted": last.isoformat() if last else None,
+        "periodic_contact_reminders": loaded.periodic_contact_reminders,
         "location": loaded.location,
         "relationship_tags": loaded.relationship_tags,
         "interaction_preferences": loaded.interaction_preferences,

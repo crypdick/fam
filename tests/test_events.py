@@ -215,3 +215,25 @@ def test_unquoted_one_off_date_and_default_notice(vault_root: Path, capsys):
 def test_large_preview_range_returns_error(capsys):
     assert main(["events", "--days", "999999999999"]) == 1
     assert "supported date range" in capsys.readouterr().err
+
+
+def test_catch_up_mute_survives_action_completion_until_resumed(vault_root: Path):
+    from scripts import fam_today
+
+    path = "People/@Bob.md"
+    save_events([{"name": "Birthday", "date": "05-20"}], "Bob")
+    people.update_person(path, {"next_action_at": "2026-05-15"})
+    people.update_person(path, {"periodic_contact_reminders": False})
+    today = fam_today.queues(today=date(2026, 5, 15))
+    assert any(row["name"] == "Bob" for row in today["actions"])
+    people.log_contact(path, date(2026, 5, 15), "Coffee", complete_action=True)
+
+    future = date(2030, 5, 20)
+    muted = fam_today.queues(today=future)
+    assert [row["event"] for row in muted["events"]] == ["Birthday"]
+    names = {row["name"] for row in muted["contacts"]}
+    assert "Bob" not in names and "Alice" in names
+    assert people.read_person(path)["periodic_contact_reminders"] is False
+    people.update_person(path, {"periodic_contact_reminders": True})
+    resumed = fam_today.queues(today=future)
+    assert {row["name"] for row in resumed["contacts"]} == names | {"Bob"}
