@@ -177,7 +177,13 @@ does not appear in `contacts`, even when the action is in the future. Clearing
 the action restores cadence eligibility based on logged contact history.
 `needs-triage` appears in the triage list. People with
 `periodic_contact_reminders: false` stay out of the recurring contact queue;
-their explicit one-off actions remain visible.
+their explicit one-off actions and important events remain visible. To mute
+only routine catch-ups, use `fam person update PATH --no-periodic-contact-reminders`.
+This persists across contact logs and circle changes, with no end date. Resume
+the configured cadence with `fam person update PATH --periodic-contact-reminders`.
+The inventory table marks muted people in `CATCH_UP`. JSON and MCP person
+summaries include the boolean preference. A true value means normal circle
+rules apply, not necessarily that a reminder is due.
 
 For an eligible person without a manual action, the due date is the most recent
 logged contact plus the effective cadence. A person with

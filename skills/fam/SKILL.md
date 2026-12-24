@@ -51,7 +51,8 @@ Use configured circles. New, unclassified, or missing-circle records use `needs-
 Keep one-off actions separate from recurring cadence:
 
 - Circle changes preserve `cadence_days_override`.
-- `snooze_until` hides reminders until its date. `periodic_contact_reminders: false` mutes cadence, not explicit one-off actions or events.
+- To stop routine catch-ups for one person, use `fam person update PATH --no-periodic-contact-reminders` (MCP `update_person`: `periodic_contact_reminders: false`). Keep their circle and cadence. Only resume on explicit request with `--periodic-contact-reminders` or `true`. Birthdays, other events and one-off actions stay active.
+- A catch-up mute has no expiry. Use `snooze_until` only for a temporary pause that also hides actions and events.
 - Keep overdue `next_action_at` dates until completed or dismissed. Clear the date when logging the intended contact. While set, the action suppresses recurring cadence. Triage people appear in `triage`; other explicit actions appear in `actions`, independent of cadence thresholds.
 
 For scheduled MCP queues, pass `on_date` in the user's time zone; the server defaults to its own local date.

@@ -45,7 +45,9 @@ def print_json(value: Any) -> None:
 def format_people(rows: list[dict[str, Any]]) -> str:
     if not rows:
         return "No people match this list (or --limit is 0)."
-    table = [["NAME", "CIRCLE", "LAST_CONTACTED", "LOCATION", "TAGS", "INTERACTION", "PATH"]]
+    table = [
+        ["NAME", "CIRCLE", "LAST_CONTACTED", "CATCH_UP", "LOCATION", "TAGS", "INTERACTION", "PATH"]
+    ]
     show_score = "score" in rows[0]
     if show_score:
         table[0].insert(0, "SCORE")
@@ -55,6 +57,7 @@ def format_people(rows: list[dict[str, Any]]) -> str:
                 row["name"],
                 row["circle"],
                 row["last_contacted"] or "-",
+                "default" if row["periodic_contact_reminders"] else "muted",
                 row["location"] or "-",
                 ", ".join(row["relationship_tags"]) or "-",
                 ", ".join(row["interaction_preferences"]) or "-",
@@ -134,7 +137,11 @@ def build_parser() -> argparse.ArgumentParser:
     update.add_argument("--cadence-days-override", type=positive)
     update.add_argument("--snooze-until", type=iso_date)
     update.add_argument("--next-action-at", type=iso_date)
-    update.add_argument("--periodic-contact-reminders", action=argparse.BooleanOptionalAction)
+    update.add_argument(
+        "--periodic-contact-reminders",
+        action=argparse.BooleanOptionalAction,
+        help="resume or mute routine catch-ups indefinitely; actions and events stay active",
+    )
     update.add_argument("--contact-channels-ordered-preference", nargs="+")
     update.add_argument("--location")
     update.add_argument("--relationship-tags", nargs="+")

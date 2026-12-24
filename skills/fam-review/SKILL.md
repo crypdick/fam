@@ -13,6 +13,8 @@ Ground suggestions in current person notes, configured tracker and review histor
 
 Use due contacts alongside unresolved prospects and older connections, even when the due queue has entries. Respect snoozes, muted reminders, boundaries, deferrals, and bandwidth. Use JSON/MCP queue rows; omit `meets_threshold: false` unless fallback suggestions are requested. Score sign alone does not establish eligibility. Vary selection using review history. Leave unanswered questions pending until their configured revisit time unless urgent.
 
+Before suggesting a catch-up from inventory, past reviews or pending leads, check the current person note. Skip routine nudges when `periodic_contact_reminders` is false, even for high scores. Keep explicit plans and event reminders separate.
+
 ## Save outcomes
 
 Apply clear decisions, agreed plans, promised follow-ups, and supported important dates without extra approval. Preserve concrete context and set action dates supported by the plan; leave unclear circle intent in `needs-triage`. Suggested outreach is not completed contact and does not authorize sending messages or invitations.

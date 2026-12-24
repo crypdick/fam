@@ -137,6 +137,7 @@ def create_server(*, token: str | None = None) -> FastMCP:
 
         Location matches a casefolded substring; tag and mode match whole list entries.
         Filters combine before limit. Returns contact dates, metadata and exact paths.
+        A score is not a nudge: skip routine catch-ups if periodic_contact_reminders is false.
         sort_by defaults to name; score sorts highest first, then oldest contact date.
         Score sorting adds JSON-safe scores, with inactive/snoozed people at -inf.
         on_date requires sort_by=score and defaults to the server-local date.
@@ -185,6 +186,8 @@ def create_server(*, token: str | None = None) -> FastMCP:
         """Set fam fields, or remove optional fields named in clear. Other content survives.
 
         Omitted/null parameters leave fields unchanged. Set and clear cannot overlap.
+        Set periodic_contact_reminders=false to mute routine catch-ups until set true.
+        One-off actions and events are unaffected.
         Circle changes preserve cadence override. Explicit circle can repair a missing one.
         important_events replaces the full list: each event has name, date (MM-DD annual,
         YYYY-MM-DD one-off), and optional remind_days_before (0..366, default 7).
